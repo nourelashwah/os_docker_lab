@@ -1,0 +1,44 @@
+services:
+  db:
+    image: nour440/lab5-db:latest
+    build: ./db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: user_db
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - app-network
+
+  backend:
+    image: nour440/lab5-backend:latest
+    build: ./backend
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: user_db
+    volumes:
+      - ./backend/data:/app/data
+    depends_on:
+      - db
+    networks:
+      - app-network
+
+  frontend:
+    image: nour440/lab5-frontend:latest
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+volumes:
+  db_data:
+
+networks:
+  app-network:
